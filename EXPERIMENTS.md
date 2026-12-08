@@ -17,8 +17,8 @@ table, marked "no", and the next step builds on the last one that did.
 
 | # | change | why I expected it to help | config | fold 0 | fold 1 | fold 2 | fold 3 | out-of-fold | kept? |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | the reference, your own run (about 0.194) | | `configs/reference.yaml` | | | | | | yes |
-| 1 |pretrained ResNet-18, 512 px | | | | | | | | |
+| 0 | the reference, my own run | baseline | `configs/reference.yaml` | 0.1765 | 0.1787 | 0.2321 | 0.1744 | 0.1943 | yes |
+| 1 | pretrained ImageNet ResNet-18, 512 px, fine-tuned (lr 3e-4, wd 0.01) | features learned on 1.3M photos generalise better than a small CNN trained on 1841 images | `configs/resnet18.yaml` | 0.1313 | 0.1298 | 0.1807 | 0.1440 | 0.1509 | yes |
 | 2 | | | | | | | | | |
 | 3 | | | | | | | | | |
 | 4 | | | | | | | | | |

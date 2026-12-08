@@ -39,6 +39,8 @@ def main():
         print(f"warning: {len(files)} validation files, expected 4")
 
     df = pd.concat([pd.read_csv(f).assign(file=f.name) for f in files], ignore_index=True)
+    if "eval_ok" in df.columns:
+        df = df[df["eval_ok"] == 1]
     pred = pick(df.columns, a.pred, ("pred",))
     target = pick(df.columns, a.target, ("target", "label", "usability", "score", "y_true"))
     if pred is None or target is None or pred == target:

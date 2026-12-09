@@ -1,0 +1,6 @@
+# Step 4: the mean of two experiments' fold models, every checkpoint weighted equally.
+# OOF:     python scripts/oof.py models/resnet18_lr models/resnet18_lr_768
+# Predict: python -m src.predict models/resnet18_lr/*_fold?_*.pt models/resnet18_lr_768/*_fold?_*.pt --out submissions/ensemble.csv
+members:
+  - config: configs/resnet18_lr.yaml        # step 2, 512 px, models/resnet18_lr
+  - config: configs/resnet18_lr_768.yaml    # step 3, 768 px, models/resnet18_lr_768

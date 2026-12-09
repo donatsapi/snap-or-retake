@@ -1,0 +1,10 @@
+# Step 7: ConvNeXt-tiny (step 6) added to step 5's ResNet ensemble; every checkpoint weighted equally, flip TTA.
+# OOF:     python scripts/predict_val.py models/convnext_tiny --out models/convnext_tiny_tta --tta
+#          python scripts/oof.py models/convnext_tiny_tta models/resnet18_lr_tta models/resnet18_lr_768_tta
+# Predict: python -m src.predict models/convnext_tiny/*_fold?_*.pt models/resnet18_lr/*_fold?_*.pt models/resnet18_lr_768/*_fold?_*.pt --tta --out submissions/ensemble_convnext_tta.csv
+members:
+  - config: configs/convnext_tiny.yaml      # 512 px, ConvNeXt-tiny
+  - config: configs/resnet18_lr.yaml        # 512 px, ResNet-18
+  - config: configs/resnet18_lr_768.yaml    # 768 px, ResNet-18
+predict:
+  tta: hflip

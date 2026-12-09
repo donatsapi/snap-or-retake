@@ -22,6 +22,6 @@ table, marked "no", and the next step builds on the last one that did.
 | 2 | head lr 1e-3, backbone lr x0.3 (backbone stays at 3e-4) | the randomly initialised head needs bigger steps than the pretrained backbone, which large steps would damage | `configs/resnet18_lr.yaml` | 0.1345 | 0.1293 | 0.1574 | 0.1365 | 0.1413 | yes |
 | 3 | 768 px input (was 512) | the label depends on fine blur and small type, which 512 px downsampling washes out | `configs/resnet18_lr_768.yaml` | 0.1346 | 0.1288 | 0.1707 | 0.1311 | 0.1441 | no |
 | 4 | ensemble: mean of the 512 px (step 2) and 768 px (step 3) fold models | the two resolutions make different errors (prediction correlation 0.91), so averaging cancels part of them | `configs/ensemble.yaml` | 0.1267 | 0.1232 | 0.1565 | 0.1292 | 0.1362 | yes |
-
+| 5 | horizontal-flip TTA on step 4's ensemble | training already mirrors, so both views are in-distribution; averaging them reduces prediction noise (alone: 512 px 0.1413 -> 0.1399, 768 px 0.1441 -> 0.1437) | `configs/ensemble_tta.yaml` | 0.1275 | 0.1223 | 0.1554 | 0.1286 | 0.1357 | yes |
 **Selected submission:** step __, `submissions/<file>.csv`, public RMSE ____,
 checkpoint `<path or link>`.

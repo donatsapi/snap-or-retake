@@ -133,14 +133,16 @@ def main() -> None:
     # scheduler is stepped after every batch, so `total` counts batches.
     opt = torch.optim.AdamW(param_groups(model, t["weight_decay"], t["lr"], t.get("backbone_lr", 1.0)),
                             lr=t["lr"])
-    total = t["epochs"] * len(train_dl)
+    accum = t.get("accum_steps", 1)                 # gradient accumulation: one step every `accum` batches
+    total = t["epochs"] * (len(train_dl) // accum)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: lr_at(s, total, t["warmup"]))
 
     log = []
     for epoch in range(1, t["epochs"] + 1):
         model.train()                               # BatchNorm uses batch statistics
         start, losses = time.time(), []
-        for x, y in train_dl:
+        opt.zero_grad(set_to_none=True)
+        for i, (x, y) in enumerate(train_dl, 1):
             x, y = x.to(dev, non_blocking=True), y.to(dev, non_blocking=True)
             # The forward pass in bfloat16 where the GPU supports it (faster,
             # half the memory); the loss in full precision.
@@ -149,13 +151,14 @@ def main() -> None:
             # MSE on the sigmoid of the logit (src/loss.py): the prediction
             # stays in [0, 1] like the label, the loss is the square of the metric.
             loss = loss_fn(logit, y)
-            opt.zero_grad(set_to_none=True)
-            loss.backward()
-            # Clipping the gradient norm at 1 stops a single bad batch from
-            # making a huge step; in a normal step it does nothing.
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
-            sched.step()
+            (loss / accum).backward()
+            if i % accum == 0:
+                # Clipping the gradient norm at 1 stops a single bad batch from
+                # making a huge step; in a normal step it does nothing.
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                opt.step()
+                sched.step()
+                opt.zero_grad(set_to_none=True)
             losses.append(loss.item())
         # train_rmse is measured on augmented photographs while the weights were
         # still changing, so it is only a rough guide; val_rmse (fold runs) is

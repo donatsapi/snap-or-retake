@@ -24,7 +24,6 @@ table, marked "no", and the next step builds on the last one that did.
 | 4 | ensemble: mean of the 512 px (step 2) and 768 px (step 3) fold models | the two resolutions make different errors (prediction correlation 0.91), so averaging cancels part of them | `configs/ensemble.yaml` | 0.1267 | 0.1232 | 0.1565 | 0.1292 | 0.1362 | yes |
 | 5 | horizontal-flip TTA on step 4's ensemble | training already mirrors, so both views are in-distribution; averaging them reduces prediction noise (alone: 512 px 0.1413 -> 0.1399, 768 px 0.1441 -> 0.1437) | `configs/ensemble_tta.yaml` | 0.1275 | 0.1223 | 0.1554 | 0.1286 | 0.1357 | yes |
 | 6 | backbone ResNet-18 -> ConvNeXt-tiny (same recipe as step 2, 512 px; batch 8 to fit 4 GB) | a modernised ConvNet with a much stronger ImageNet backbone (82.5 % vs ~70 % top-1) extracts finer texture features | `configs/convnext_tiny.yaml` | 0.1277 | 0.1243 | 0.1477 | 0.1268 | 0.1330 | yes |
-| 7 | ensemble: ConvNeXt-tiny added to step 5's ResNet ensemble, equal weight per checkpoint, flip TTA | ConvNeXt and the ResNets make different errors (correlation 0.92), so averaging cancels part of them | `configs/ensemble_convnext_tta.yaml` | … | … | … | … | … | yes |
-
+| 7 | ensemble: ConvNeXt-tiny added to step 5's ResNet ensemble, equal weight per checkpoint, flip TTA | ConvNeXt and the ResNets make different errors (correlation 0.92), so averaging cancels part of them | `configs/ensemble_convnext_tta.yaml` | 0.1239 | 0.1182 | 0.1477 | 0.1228 | 0.1301 | yes |
 **Selected submission:** step __, `submissions/<file>.csv`, public RMSE ____,
 checkpoint `<path or link>`.

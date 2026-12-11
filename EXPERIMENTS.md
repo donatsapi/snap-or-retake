@@ -25,5 +25,7 @@ table, marked "no", and the next step builds on the last one that did.
 | 5 | horizontal-flip TTA on step 4's ensemble | training already mirrors, so both views are in-distribution; averaging them reduces prediction noise (alone: 512 px 0.1413 -> 0.1399, 768 px 0.1441 -> 0.1437) | `configs/ensemble_tta.yaml` | 0.1275 | 0.1223 | 0.1554 | 0.1286 | 0.1357 | yes |
 | 6 | backbone ResNet-18 -> ConvNeXt-tiny (same recipe as step 2, 512 px; batch 8 to fit 4 GB) | a modernised ConvNet with a much stronger ImageNet backbone (82.5 % vs ~70 % top-1) extracts finer texture features | `configs/convnext_tiny.yaml` | 0.1277 | 0.1243 | 0.1477 | 0.1268 | 0.1330 | yes |
 | 7 | ensemble: ConvNeXt-tiny added to step 5's ResNet ensemble, equal weight per checkpoint, flip TTA | ConvNeXt and the ResNets make different errors (correlation 0.92), so averaging cancels part of them | `configs/ensemble_convnext_tta.yaml` | 0.1239 | 0.1182 | 0.1477 | 0.1228 | 0.1301 | yes |
+| 8 | ConvNeXt-tiny at 768 px (was 512); batch 4 with 2-step gradient accumulation, so 8 photographs per step as before | the label depends on fine blur and small type: at 512 px a 9 pt letter is ~5 px, at 768 px ~8 px; ConvNeXt's 7x7 depthwise kernels can use them | `configs/convnext_tiny_768.yaml` | 0.1228 | 0.1216 | 0.1254 | 0.1126 | 0.1202 | yes |
+
 **Selected submission:** step __, `submissions/<file>.csv`, public RMSE ____,
 checkpoint `<path or link>`.

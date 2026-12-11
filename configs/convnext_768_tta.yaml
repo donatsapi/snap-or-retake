@@ -1,0 +1,8 @@
+# Step 9: ConvNeXt-tiny at 768 px (step 8), every photograph also predicted mirrored and the two averaged.
+# OOF:     python scripts/predict_val.py models/convnext_tiny_768 --out models/convnext_tiny_768_tta --tta --batch-size 4
+#          python scripts/oof.py models/convnext_tiny_768_tta
+# Predict: python -m src.predict models/convnext_tiny_768/*_fold?_*.pt --tta --batch-size 4 --out submissions/convnext_768_tta.csv
+members:
+  - config: configs/convnext_tiny_768.yaml  # 768 px, ConvNeXt-tiny, four fold models
+predict:
+  tta: hflip

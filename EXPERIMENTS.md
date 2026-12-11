@@ -1,7 +1,5 @@
 # Experiment log
 
-It is already at the root of your repository; fill it in as you go.
-
 **What counts as a step.** One change to the data handling, the network, the
 training or the prediction, applied on top of the previous step, with the
 reason you expected it to help. Another seed, a rerun or the same change twice
@@ -26,6 +24,9 @@ table, marked "no", and the next step builds on the last one that did.
 | 6 | backbone ResNet-18 -> ConvNeXt-tiny (same recipe as step 2, 512 px; batch 8 to fit 4 GB) | a modernised ConvNet with a much stronger ImageNet backbone (82.5 % vs ~70 % top-1) extracts finer texture features | `configs/convnext_tiny.yaml` | 0.1277 | 0.1243 | 0.1477 | 0.1268 | 0.1330 | yes |
 | 7 | ensemble: ConvNeXt-tiny added to step 5's ResNet ensemble, equal weight per checkpoint, flip TTA | ConvNeXt and the ResNets make different errors (correlation 0.92), so averaging cancels part of them | `configs/ensemble_convnext_tta.yaml` | 0.1239 | 0.1182 | 0.1477 | 0.1228 | 0.1301 | yes |
 | 8 | ConvNeXt-tiny at 768 px (was 512); batch 4 with 2-step gradient accumulation, so 8 photographs per step as before | the label depends on fine blur and small type: at 512 px a 9 pt letter is ~5 px, at 768 px ~8 px; ConvNeXt's 7x7 depthwise kernels can use them | `configs/convnext_tiny_768.yaml` | 0.1228 | 0.1216 | 0.1254 | 0.1126 | 0.1202 | yes |
+| 9 | ensemble: ConvNeXt-tiny 512 px (step 6) added to step 8's model, equal weight, flip TTA as in step 7 | the two resolutions make different errors (correlation 0.91), and flip TTA has helped every model so far | `configs/ensemble_convnext_768_512_tta.yaml` | 0.1178 | 0.1148 | 0.1287 | 0.1142 | 0.1195 | yes |
+| 10 | drop the 512 px models from step 9's ensemble: the four 768 px models alone, flip TTA | the 512 px model is much weaker on the hardest fold (fold 2: 0.1477 vs 0.1254), and with equal weight it pulled step 9's fold 2 up (0.1254 -> 0.1287) | `configs/convnext_768_tta.yaml` | 0.1217 | 0.1193 | 0.1247 | 0.1117 | 0.1191 | yes |
 
-**Selected submission:** step __, `submissions/<file>.csv`, public RMSE ____,
-checkpoint `<path or link>`.
+**Selected submissions:**
+1. step 10, `submissions/convnext_768_tta.csv`, public RMSE 0.14174, checkpoints: the four `convnext_tiny_768_fold?_seed42.pt` (links, sizes and SHA-256 in README.md).
+2. step 7, `submissions/ensemble_convnext_tta.csv`, public RMSE 0.15684, checkpoints: twelve files (links, sizes and SHA-256 in README.md).
